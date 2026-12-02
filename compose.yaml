@@ -1,0 +1,71 @@
+services:
+  init:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM node:24-bookworm AS node
+        FROM rust:1-bookworm
+        COPY --from=node /usr/local/ /usr/local/
+        RUN curl -fsSL https://laravel.com/install.sh -o /tmp/install-laravel.sh \
+            && sh /tmp/install-laravel.sh \
+            && install -m 0755 /root/.laravel/bin/laravel /usr/local/bin/laravel \
+            && laravel --version && rustc --version && node --version && git --version
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    environment:
+      HOME: /tmp
+      CARGO_HOME: /tmp/cargo
+      CARGO_HTTP_MULTIPLEXING: "false"
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: ["laravel", "new", "hello-world", "--rust"]
+
+  frontend:
+    image: node:24-bookworm
+    working_dir: /app
+    volumes:
+      - ./hello-world:/app
+      - node_modules:/app/node_modules
+      - npm_cache:/root/.npm
+      - assets:/app/public/build
+    command: ["sh", "-ec", "npm ci && npm run build"]
+
+  app:
+    image: rust:1-bookworm
+    working_dir: /app
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+    environment:
+      CARGO_HOME: /cargo
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+      SESSION_DRIVER: memory
+      CACHE_STORE: memory
+    volumes:
+      - ./hello-world:/app
+      - cargo_cache:/cargo
+      - cargo_target:/app/target
+      - assets:/app/public/build:ro
+    command:
+      - sh
+      - -ec
+      - |
+        export APP_KEY="$${APP_KEY:-base64:$$(head -c 32 /dev/urandom | base64)}"
+        exec cargo run --locked
+    ports:
+      - "127.0.0.1:8787:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/up"]
+      interval: 5s
+      start_period: 30m
+      timeout: 3s
+      retries: 10
+
+volumes:
+  cargo_cache:
+  cargo_target:
+  node_modules:
+  npm_cache:
+  assets:
