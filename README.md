@@ -1,5 +1,23 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## Menjalankan dengan Docker
+
+Dari direktori proyek, jalankan perintah berikut dengan Docker Compose. Jika ini salinan proyek baru, salin `.env.example` ke `.env` lalu isi `APP_KEY`. Untuk membuat nilainya di PowerShell, jalankan `node -p "'base64:' + require('node:crypto').randomBytes(32).toString('base64')"`. Pertahankan kunci yang sama untuk instalasi tersebut.
+
+```sh
+docker compose up --build -d
+```
+
+Buka http://localhost:8001. Aplikasi menjalankan migrasi setelah PostgreSQL siap. Untuk memakai port lain, tetapkan `APP_PORT` di `.env`. Compose menyediakan kata sandi database bawaan untuk pengembangan lokal. Untuk menggantinya, isi `POSTGRES_PASSWORD` dengan nilai acak alfanumerik di `.env` sebelum startup pertama.
+
+```sh
+docker compose logs -f app
+docker compose exec postgres psql -U postgres -d laravel
+docker compose down
+```
+
+Data PostgreSQL dan berkas aplikasi di `storage/` disimpan di volume Docker dan tetap tersedia setelah `docker compose down`.
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
@@ -21,48 +39,13 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
 
-## Laravel for Rust CLI
-
-Run application commands from the `hello-world/` directory. Start with `laravel list` to see which commands this application provides.
-
-| Command | Purpose |
-| --- | --- |
-| `laravel list` | List the available CLI commands. |
-| `laravel route:list` | Inspect the registered HTTP routes. |
-| `laravel make:migration create_posts_table` | Generate a Rust migration in `database/migrations/`. Replace `create_posts_table` with a name that describes your schema change. |
-| `laravel migrate` | Apply pending migrations to the configured database. For this project, set `DATABASE_URL` to a reachable PostgreSQL database first. |
-| `laravel queue:work` | Start a worker that processes jobs from the configured queue. |
-| `laravel inspire` | Print a quote using the application's example command in [inspire.rs](hello-world/src/console/inspire.rs). |
-
-### Running commands with Cargo or Docker Compose
-
-With Cargo, pass the command after `--`. For example, from `hello-world/`, list the application's routes with:
-
-```sh
-cargo run --locked -- route:list
-```
-
-With Docker Compose, run the same command from the repository root once the `app` service is running:
-
-```sh
-docker compose exec app cargo run --locked -- route:list
-```
-
-With `docker exec -it`, use `docker compose ps -q app` to get the running container's ID. The following works in PowerShell and Bash from the repository root.
-
-```sh
-docker exec -it $(docker compose ps -q app) cargo run --locked -- route:list
-```
-
-To run several commands in one session, open a shell with `docker exec -it $(docker compose ps -q app) sh`. Inside the container, run commands such as `cargo run --locked -- list`. Type `exit` to leave the shell.
-
 ## Code of Conduct
 
 In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
 ## Security Vulnerabilities
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
 
 ## License
 
